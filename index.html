@@ -380,8 +380,8 @@
       <div style="margin-top:12px" class="field">
         <label>お支払い方法</label>
         <div class="radio-row">
-          <label><input type="radio" name="payment" value="現金"> 現金</label>
-          <label><input type="radio" name="payment" value="カード"> カード</label>
+          <label><input type="radio" name="payment" value="現金" onchange="handlePaymentMethodChange(this.value)"> 現金</label>
+          <label><input type="radio" name="payment" value="カード" onchange="handlePaymentMethodChange(this.value)"> カード</label>
         </div>
         <label class="no-email-check" style="margin-top:8px">
           <input type="checkbox" id="partsCostFrontedByStaff">
@@ -1929,7 +1929,7 @@ function renderSettlementCard(r) {
       <td>${escapeHtml(d.region || '-')}</td>
       <td>${escapeHtml(d.content || '-')}</td>
       <td style="text-align:right">¥${d.revenue.toLocaleString()}</td>
-      <td style="text-align:right">¥${d.cost.toLocaleString()}</td>
+      <td style="text-align:right">¥${d.partsCost.toLocaleString()}</td>
       <td style="text-align:right">¥${d.grossProfit.toLocaleString()}</td>
       <td style="text-align:right">${Math.round(d.rate * 100)}%（${d.rank}件目）</td>
       <td style="text-align:right">¥${d.commission.toLocaleString()}</td>
@@ -2084,7 +2084,7 @@ async function loadAnalytics() {
         <td>${escapeHtml(d.content || '-')}</td>
         <td>${escapeHtml(d.caseType || '-')}</td>
         <td style="text-align:right">¥${(d.revenue || 0).toLocaleString()}</td>
-        <td style="text-align:right">${d.cost != null ? '¥' + d.cost.toLocaleString() : '-'}</td>
+        <td style="text-align:right">${d.partsCost != null ? '¥' + d.partsCost.toLocaleString() : '-'}</td>
         <td style="text-align:right">${d.grossProfit != null ? '¥' + d.grossProfit.toLocaleString() : '-'}</td>
         <td style="text-align:right">${d.commissionRate != null ? d.commissionRate + '%' : '-'}</td>
         <td style="text-align:right">${d.commission != null ? '¥' + d.commission.toLocaleString() : '-'}</td>
@@ -2920,6 +2920,14 @@ function calcTotal() {
   document.getElementById('taxDisp').textContent = '¥' + tax.toLocaleString();
   document.getElementById('totalDisp').textContent = '¥' + total.toLocaleString();
   return {subtotal, tax, total};
+}
+
+// 現金はその場で受け取るため入金済みを既定値にする。カードに変えた場合は入金待ちに戻す
+// （カードは数日後にSquareの入金で確定するため、入金済みのまま残ると週次の手数料反映処理に影響する）。
+function handlePaymentMethodChange(value) {
+  const statusEl = document.getElementById('paymentStatus');
+  if (!statusEl) return;
+  statusEl.value = value === '現金' ? '入金済み' : '入金待ち';
 }
 
 function startTaxIncludedOverride() {
