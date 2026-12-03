@@ -354,6 +354,9 @@
     <!-- 作業内容・料金 -->
     <div class="section" id="workSection">
       <div class="section-title">【作業内容・料金一覧】</div>
+      <div id="quotedMenuBox" hidden style="background:#f0f7ff;border:1px solid #a8c8e8;color:#1a4a8a;border-radius:4px;padding:8px 12px;margin-bottom:12px;font-size:13px;line-height:1.6">
+        📋 <span id="quotedMenuText"></span>
+      </div>
       <div id="yearEndNoticeBox" hidden style="background:#fff4e5;border:1px solid #f0b46a;color:#8a4b00;border-radius:4px;padding:8px 12px;margin-bottom:12px;font-size:13px;line-height:1.6">
         ⚠ <span id="yearEndNoticeText"></span>
       </div>
@@ -3450,7 +3453,11 @@ function parseCalendarEventForForm(ev) {
     symptom: fields['症状'] || '',
     errorCodes: (fields['エラー'] || '').split(/[,、\s]+/).filter(Boolean),
     orderSourceRaw: fields['受注元'] || '',
-    contactMethodRaw: fields['問合せ'] || fields['問合せ方法'] || fields['問い合わせ'] || ''
+    contactMethodRaw: fields['問合せ'] || fields['問合せ方法'] || fields['問い合わせ'] || '',
+    // お客様に伝えているメニュー・金額（2026-12-03〜。スタッフへの参考表示専用で、料金の自動チェックや
+    // 税抜金額の上書きはしない。表記ゆれで拾えなくても実害が無いよう、あくまで参考情報として扱う）
+    quotedMenu: fields['メニュー'] || fields['内容'] || fields['作業'] || '',
+    quotedAmount: fields['金額'] || fields['料金'] || fields['見積'] || fields['見積金額'] || ''
   };
 }
 
@@ -3511,6 +3518,19 @@ function fillFormFromCalendarEvent(ev) {
     const sel = document.getElementById('contactMethod');
     const opt = [...sel.options].find(o => o.value === parsed.contactMethodRaw || o.value.startsWith(parsed.contactMethodRaw));
     if (opt) sel.value = opt.value;
+  }
+
+  const quotedBox = document.getElementById('quotedMenuBox');
+  if (quotedBox) {
+    if (parsed.quotedMenu || parsed.quotedAmount) {
+      const parts = [];
+      if (parsed.quotedMenu) parts.push('内容：' + parsed.quotedMenu);
+      if (parsed.quotedAmount) parts.push('金額：' + parsed.quotedAmount);
+      document.getElementById('quotedMenuText').textContent = 'お客様にお伝えしている内容（カレンダー登録より・参考）　' + parts.join('　');
+      quotedBox.hidden = false;
+    } else {
+      quotedBox.hidden = true;
+    }
   }
 }
 
